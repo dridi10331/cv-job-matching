@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV-Job Matching System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: #7b2cbf;
+            background: rgba(123, 44, 191, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-list {
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-item .remove {
+            color: #ff4757;
+            cursor: pointer;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .results-section {
+            grid-column: 1 / -1;
+            display: none;
+        }
+        
+        .results-section.show {
+            display: block;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00d4ff;
+            transition: all 0.3s;
+        }
+        
+        .result-card:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .result-card.top-match {
+            border-left-color: #00ff88;
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .rank {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .candidate-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .score-badge {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .score-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .score-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .score-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        
+        .score-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .keyword {
+            background: rgba(123, 44, 191, 0.3);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .tech-badges {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tech-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 CV-Job Matching System</h1>
+            <p class="subtitle">AI-powered resume screening using NLP</p>
+            <div class="tech-badges">
+                <span class="tech-badge">TF-IDF</span>
+                <span class="tech-badge">Cosine Similarity</span>
+                <span class="tech-badge">Scikit-learn</span>
+                <span class="tech-badge">NLP</span>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2>📋 Job Description</h2>
+                <textarea id="jobDescription" placeholder="Paste the job description here...
+
+Example:
+Data Scientist Junior
+Company: TechVision Analytics
+Skills: Python, SQL, Scikit-learn, Machine Learning
+Experience: 1-2 years in data analysis
+Tasks: Build predictive models, data visualization"></textarea>
+            </div>
+            
+            <div class="card">
+                <h2>📁 Upload CVs (PDF)</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📤</div>
+                    <p>Drag & drop PDF files here</p>
+                    <p style="color: #888; margin-top: 10px;">or click to browse</p>
+                    <input type="file" id="fileInput" multiple accept=".pdf">
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+            
+            <div style="grid-column: 1 / -1;">
+                <button class="btn btn-primary" id="matchBtn" disabled>
+                    🔍 Match CVs to Job
+                </button>
+            </div>
+            
+            <div class="results-section" id="resultsSection">
+                <div class="card">
+                    <div class="results-header">
+                        <h2>🏆 Matching Results</h2>
+                        <span id="totalCvs"></span>
+                    </div>
+                    <div id="resultsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const matchBtn = document.getElementById('matchBtn');
+        const jobDescription = document.getElementById('jobDescription');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const totalCvs = document.getElementById('totalCvs');
+        
+        let selectedFiles = [];
+        
+        // Upload area events
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            for (let file of files) {
+                if (file.type === 'application/pdf') {
+                    selectedFiles.push(file);
+                }
+            }
+            updateFileList();
+            updateMatchButton();
+        }
+        
+        function updateFileList() {
+            fileList.innerHTML = selectedFiles.map((file, index) => `
+                <div class="file-item">
+                    <span>📄 ${file.name}</span>
+                    <span class="remove" onclick="removeFile(${index})">✕</span>
+                </div>
+            `).join('');
+        }
+        
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+            updateMatchButton();
+        }
+        
+        function updateMatchButton() {
+            matchBtn.disabled = !(selectedFiles.length > 0 && jobDescription.value.trim());
+        }
+        
+        jobDescription.addEventListener('input', updateMatchButton);
+        
+        matchBtn.addEventListener('click', async () => {
+            const formData = new FormData();
+            formData.append('job_description', jobDescription.value);
+            
+            selectedFiles.forEach(file => {
+                formData.append('cvs', file);
+            });
+            
+            matchBtn.disabled = true;
+            matchBtn.textContent = '⏳ Analyzing...';
+            
+            resultsSection.classList.add('show');
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing CVs with NLP...</p>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch('/match', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    resultsContainer.innerHTML = `<p style="color: #ff4757;">Error: ${data.error}</p>`;
+                }
+            } catch (error) {
+                resultsContainer.innerHTML = `<p style="color: #ff4757;">Error: ${error.message}</p>`;
+            }
+            
+            matchBtn.disabled = false;
+            matchBtn.textContent = '🔍 Match CVs to Job';
+            updateMatchButton();
+        });
+        
+        function displayResults(data) {
+            totalCvs.textContent = `${data.total_cvs} CVs analyzed`;
+            
+            resultsContainer.innerHTML = data.results.map((result, index) => `
+                <div class="result-card ${index === 0 ? 'top-match' : ''}">
+                    <div class="result-header">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div class="rank">${result.rank}</div>
+                            <span class="candidate-name">${result.name}</span>
+                        </div>
+                        <span class="score-badge">${result.final_score}%</span>
+                    </div>
+                    
+                    <div class="score-details">
+                        <div class="score-item">
+                            <div class="score-label">TF-IDF Score</div>
+                            <div class="score-value">${result.tfidf_score}%</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Keyword Match</div>
+                            <div class="score-value">${result.keyword_score}%</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Skills (NER)</div>
+                            <div class="score-value">${result.skill_score}%</div>
+                        </div>
+                    </div>
+                    
+                    ${result.matching_skills && result.matching_skills.length > 0 ? `
+                        <div style="margin-bottom: 10px;">
+                            <div class="score-label" style="margin-bottom: 5px;">🎯 Matching Skills:</div>
+                            <div class="keywords">
+                                ${result.matching_skills.map(skill => `<span class="keyword" style="background: rgba(0, 255, 136, 0.3);">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${result.matching_keywords.length > 0 ? `
+                        <div class="keywords">
+                            ${result.matching_keywords.map(kw => `<span class="keyword">${kw}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
