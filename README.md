@@ -32,7 +32,7 @@ This project automates the recruitment process by analyzing CVs and ranking cand
 
 | Method | Weight | Description |
 |--------|--------|-------------|
-| TF-IDF Similarity | 50% | Semantic similarity using term frequency |
+| TF-IDF Similarity | 50% | Lexical similarity using term frequency |
 | Keyword Match | 20% | Direct keyword overlap analysis |
 | Skill NER | 30% | Named Entity Recognition for technical skills |
 
@@ -108,7 +108,7 @@ python app.py
 ## NLP Techniques Used
 
 - **TF-IDF Vectorization**: Term Frequency-Inverse Document Frequency for document similarity
-- **Cosine Similarity**: Measure semantic similarity between document vectors
+- **Cosine Similarity**: Measure similarity between document vectors
 - **Named Entity Recognition (NER)**: Pattern-based extraction of 100+ technical skills
 - **Skill Categorization**: Automatic grouping into programming, data science, databases, cloud, web
 - **Multi-language Stopwords**: French, English, Arabic stopword removal
@@ -126,10 +126,6 @@ The NER system recognizes skills in these categories:
 | Databases | SQL, MongoDB, PostgreSQL, Redis |
 | Cloud/DevOps | AWS, Docker, Kubernetes, Git |
 | Web | Flask, Django, React, Node.js |
-
-## Screenshots
-
-![Web Interface](images/demo.png)
 
 ## Author
 
